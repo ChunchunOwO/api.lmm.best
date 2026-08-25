@@ -1,39 +1,23 @@
-# MatchPlane 挑战 #11 — 推送到 pashippercode fork
+# MatchPlane 挑战 #11 — pashippercode:main → light:main
 
-## 目标
+## 目标 PR
 
-- **不要**在 `api.lmm.best` 上开 PR（交付包仅作本地/分支备份）
-- 分支推到 **`pashippercode/matchplane`**
-- 向上游 **`LIghtJUNction/matchplane`** 开 PR（head = `pashippercode:matchplane:cursor/challenge-11-participation-897f`）
+```
+head: pashippercode/matchplane:main
+base: LIghtJUNction/matchplane:main
+```
 
-Cloud Agent（`cursor[bot]`）无法推送到 `pashippercode` 或上游，需用 **pashippercode** 账号本地执行。
+现有 feature 分支 PR（#36）应在 main 合并后关闭或被本流程 supersede。
 
-## 现状
+## 阻塞
 
-| 仓库 | 状态 |
-| --- | --- |
-| `pashippercode/matchplane` | **尚未 Fork**（需先创建） |
-| `LIghtJUNction/matchplane` | 只读，bot push 403 |
+Cloud Agent（`cursor[bot]`）对 `pashippercode/matchplane` **无 push 权限**。
+请在环境 Secrets 填入 `PASHIPPERCODE_GITHUB_TOKEN`（pashippercode 账号、repo 写权限），或本机 `gh auth login` 为 pashippercode 后跑脚本。
 
-## 本目录
-
-| 文件 | 说明 |
-| --- | --- |
-| `matchplane-challenge-11.bundle` | 23 个提交，98KB |
-| `patches/*.patch` | format-patch 备用 |
-| `pr-body.md` | PR 正文 |
-| `push-to-fork.sh` | 推到 pashippercode fork 并开上游 PR |
-
-## 步骤
-
-### 1. Fork（若还没有）
-
-打开 https://github.com/LIghtJUNction/matchplane ，用 **pashippercode** 账号点 **Fork**。
-
-### 2. 登录并推送
+## 一键推送并开 PR
 
 ```sh
-gh auth login   # 选择 GitHub.com，账号 pashippercode
+export PASHIPPERCODE_GITHUB_TOKEN=ghp_xxx   # 可选；否则用 gh 登录态
 
 git clone -b cursor/matchplane-challenge-11-897f \
   https://github.com/ChunchunOwO/api.lmm.best.git /tmp/challenge-11
@@ -42,26 +26,19 @@ chmod +x /tmp/challenge-11/challenge-11/push-to-fork.sh
 /tmp/challenge-11/challenge-11/push-to-fork.sh
 ```
 
-脚本会：拉 bundle → push 到 `pashippercode/matchplane` → 在 `LIghtJUNction/matchplane` 创建 PR。
+脚本会：拉最新 bundle → push feature 分支 → **merge 进 fork 的 main** → push main →
+对上游创建/更新 `pashippercode:main → LIghtJUNction:main` PR。
 
-### 3. 手动对比链接（脚本失败时用）
+## 本目录
 
-```
-https://github.com/LIghtJUNction/matchplane/compare/main...pashippercode:matchplane:cursor/challenge-11-participation-897f
-```
+| 路径 | 说明 |
+| --- | --- |
+| `matchplane-challenge-11.bundle` | 挑战分支全部提交 |
+| `patches/` | format-patch 备用 |
+| `screenshots/` | 验收截图 |
+| `pr-body.md` | PR 正文 |
+| `push-to-fork.sh` | 上述一键流程 |
 
-## 手动推送（不用 bundle 仓库）
+## 对比链接
 
-```sh
-gh auth login   # pashippercode
-git clone https://github.com/pashippercode/matchplane.git
-cd matchplane
-git checkout -b cursor/challenge-11-participation-897f
-git pull /path/to/matchplane-challenge-11.bundle cursor/challenge-11-participation-897f
-git push -u origin cursor/challenge-11-participation-897f
-
-gh pr create --repo LIghtJUNction/matchplane --base main \
-  --head pashippercode:matchplane:cursor/challenge-11-participation-897f \
-  --title "挑战11：首页改成「帮我找」、卡片抄了瓜子的作业、后台能配微信和短信登录了" \
-  --body-file /path/to/pr-body.md
-```
+https://github.com/LIghtJUNction/matchplane/compare/main...pashippercode:matchplane:main
